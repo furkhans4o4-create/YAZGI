@@ -850,7 +850,7 @@ function registerNPCDeath(n,cause='',opt={}){
   const hit=initial>=80?5:initial>=60?4:initial>=40?2:initial>=25?1:0;if(hit)apply({happiness:-hit});
   rippleFamilyGrief(n,initial);b.history.unshift({year,month,type:'loss',npcId:n.id,name:n.name,cause:n.statusFlags.deathCause,intensity:initial});b.history=b.history.slice(0,80);
  }
- if(n===s.partner){s.married=false;s.pregnancy=null;}
+ if(n===s.partner){s.married=false;if(s.gender!=='female')s.pregnancy=null;}
  if(opt.logDeath!==false)log(safeText(n.name)+' yaşamını yitirdi'+(cause?': '+safeText(cause):'')+'.','bad');
  return loss;
 }
@@ -1168,7 +1168,7 @@ function careerPrimarySkill(r){const a=CAREER_RULES[r.id];return Object.keys(a?.
 function careerWorkOutcome(r){
  const p=careerProfile(r.id),key=careerPrimarySkill(r),need=CAREER_RULES[r.id]?.skills?.[key]||20,level=s.skills[key]||0;
  const difficulty=Math.max(8,need-8+Math.floor(p.mastery/9)),healthPenalty=longTermWorkPenalty(r),toolBonus=equipmentJobEffect(r.id).bonus,chance=Math.max(.22,Math.min(.96,.56+(level-difficulty)/110+p.reputation/350+s.health/500+workplaceWorkBonus()-healthPenalty+toolBonus));
- p.months++;p.lastYear=s.year+s.age;s.careerMonths[r.id]=(s.careerMonths[r.id]||0)+1;addExperience(r.path);
+ p.months++;p.lastYear=s.year+s.age;
  const success=Math.random()<chance;
  if(success){
   const base=Array.isArray(r.wealth)?rng(r.wealth[0],r.wealth[1]):rng(1,3),bonus=Math.floor(p.reputation/28),gain=Math.max(1,Math.round((base+bonus)*.55*careerDemandMultiplier(r.path)));
@@ -1531,6 +1531,8 @@ function healthAgeTick(){
 }
 function healthRisk(){
  const h=ensureHealthProfile();let risk=0;if(s.health<25)risk+=.07;if(s.health<10)risk+=.18;if(s.age>50)risk+=(s.age-50)*.006;if(s.age>70)risk+=(s.age-70)*.016;
+ const exposure=(s.captive?.012:0)+(s.military.active?.008:0)+(s.economy?.shortageMonths>0?.006:0);
+ risk+=exposure+(s.age<5?.003:.001)+(s.age>50&&s.health>75?-(s.age-50)*.0015:0);
  risk+=Math.min(.12,healthBurden()/900);risk+=h.frailty>=70?.025:0;return Math.min(.75,Math.max(0,risk));
 }
 function mortality(){if(Math.random()<healthRisk())die();}
@@ -10718,21 +10720,32 @@ function spendMonth(reason='',action={kind:'wait'}){
  if(!canSpendMonth())return false;const month=currentMonth();s.monthsRemaining--;if(reason)log(`<b>${month}. Ay:</b> ${reason}`);monthlyTick(month,action);if(s.alive){trackLifeVarietyAction(action);trackLifePurposeAction(action);}
  if(s.alive&&s.monthsRemaining===0)log('Bu yılın 12 eylem hakkını kullandın. Hazır olduğunda yeni yıla geçebilirsin.','major');render();save();return true;
 }
-function addExperience(path){if(path)s.experience[path]=(s.experience[path]||0)+1;}
+function addExperience(path){
+ if(!path)return;
+ const serial=lifeSerial(s.year+s.age,processingMonth||s.lastAction?.month||currentMonth());
+ const stamps=s.experienceAt??={};
+ if(stamps[path]===serial)return;
+ stamps[path]=serial;s.experience[path]=(s.experience[path]||0)+1;
+}
 function checkAchievements(){if(s.age>=18)unlock('adult');if(s.age>=65)unlock('old');if(s.wealth>=100)unlock('rich');if(Object.values(s.skills).some(x=>x>=60))unlock('trained');}
-function canHaveChild(){if(!s.married||!s.partner?.alive||npcLifeBlocksNormalInteraction(s.partner)||s.age<18||s.partner.age<18||s.captive||s.military.active||s.pregnancy)return false;return (s.gender==='female'?s.age:s.partner.age)<45&&s.health>=35&&s.partner.health>=35;}
+function canHaveChild(){if(!s.married||!s.partner?.alive||npcLifeBlocksNormalInteraction(s.partner)||s.age<18||s.partner.age<18||s.captive||s.military.active||s.pregnancy)return false;return !!familyPair(s,s.partner);}
 function monthlyTick(month,action,allowEvent=true){
+ processingMonth=month;
+ try{return simulateMonth(month,action,allowEvent);}
+ finally{processingMonth=0;}
+}
+function simulateMonth(month,action,allowEvent){
+ const onDuty=!s.captive&&!s.military.active;
+ const people=allNPCs();
  heirloomServiceMonth(month,action,!!s.military.active);
  equipmentWearMonth(action,!!s.military.active);
  tickEventCooldowns();
- for(const n of allNPCs())if(n.alive&&n.birthYear!=null){const before=n.age;n.age=Math.max(0,s.year+s.age-n.birthYear-(month<n.birthMonth?1:0));if(before!==n.age&&[8,12,18].includes(n.age))n.role=npcRole(n.age);}
+ for(const n of people)if(n.alive&&n.birthYear!=null){const before=n.age;n.age=Math.max(0,s.year+s.age-n.birthYear-(month<(n.birthMonth||1)?1:0));if(before!==n.age&&[8,12,18].includes(n.age))n.role=npcRole(n.age);}
  if(s.military.active){addExperience('military');s.military.dutyMonths--;if(s.military.dutyMonths<=0)campaignResult();}
- tickHealthMonth(month);tickDisplacementMonth(month,action);tickMobilityMonth();tickAppearanceMonth(action);tickRomanceMonth(action);tickJusticeMonth(action);tickHousingMonth(month,action);tickParentingMonth(action);familyElderCareMonthTick();familyCareCircleMonthTick();tickGuardianshipMonth(action);tickFriendshipMonth(action);tickWorkplaceMonth(action);horseMonthTick(month);bereavementMonthTick(month,action);tickCommunityReputationMonth(month);
- if(s.role&&!s.captive&&!s.military.active){const r=D.careers.find(x=>x.name===s.role);if(r){addExperience(r.path);s.careerMonths[r.id]=(s.careerMonths[r.id]||0)+1;if(month%3===0){const stipend=Math.max(1,Math.round(((r.wealth?.[0]||1)+(r.wealth?.[1]||3))/5*careerDemandMultiplier(r.path)));apply({wealth:stipend});economyLedger('income',stipend,r.name+' dönem payı');}}}
+ tickHealthMonth(month);tickDisplacementMonth(month,action);tickMobilityMonth();tickAppearanceMonth(action);tickRomanceMonth(action);tickJusticeMonth(action);tickHousingMonth(month,action);tickParentingMonth(action);familyElderCareMonthTick();familyCareCircleMonthTick();tickGuardianshipMonth(action);tickFriendshipMonth(action);if(onDuty)tickWorkplaceMonth(action);horseMonthTick(month);bereavementMonthTick(month,action);tickCommunityReputationMonth(month);
+ if(s.role&&onDuty&&!s.captive&&!s.military.active){const r=D.careers.find(x=>x.name===s.role);if(r){addExperience(r.path);s.careerMonths[r.id]=(s.careerMonths[r.id]||0)+1;if(month%3===0){const stipend=Math.max(1,Math.round(((r.wealth?.[0]||1)+(r.wealth?.[1]||3))/5*careerDemandMultiplier(r.path)));apply({wealth:stipend});economyLedger('income',stipend,r.name+' dönem payı');}}}
  if(s.age>=18&&month%3===0)tickEconomyQuarter(month);if(month%3===0)horseQuarterTick();creditMonthTick(month);toyMonthTick(month);workshopMonthTick(month);caravanMonthTick();caravanRivalCycle(month);caravanDebtCollectorMonthTick();caravanMarketQuarterTick(month);caravanContractMonthTick();caravanPoliticsQuarterTick(month);caravanDiplomacyQuarterTick(month);caravanConvoyMonthTick();
- if(s.pregnancy&&--s.pregnancy.remaining<=0){
-  if(s.married&&s.partner?.alive&&s.age>=18&&s.partner.age>=18){const gender=pick(['male','female']);const c=normalizeNPC({name:pick(D.realms[s.realm][gender]),gender,age:0,type:'Çocuk',birthYear:s.year+s.age,birthMonth:month,alive:true,rel:80,realm:s.realm,place:s.place,tribe:s.tribe,parentIds:[s.id,s.partner.id]},'Çocuk');s.children.push(c);ensureChildProfile(c);unlock('parent');log(safeText(c.name)+' dünyaya geldi.','major');}s.pregnancy=null;
- }
+ familyMonth(month,people);
  checkAchievements();if(s.health<=0)die();if(s.alive&&allowEvent){const returned=!!s.flags.postCampaignFamilyPending&&!s.captive&&!s.exile&&!s.military.active;const shown=returned&&triggerContextEvent(true,{kind:'year',familyReturn:true,month});if(shown)delete s.flags.postCampaignFamilyPending;else triggerContextEvent(true,{...action,month});}
 }
 function passOneYear(){
@@ -10853,7 +10866,8 @@ function commitCrime(id){
 }
 function familyTick(){
  const cfg=D.realms[s.realm],year=s.year+s.age,seen=new Set(),closeIds=new Set([...s.parents,...s.siblings,...s.children,s.partner].filter(Boolean).map(n=>n.id));
- for(const n of allNPCs()){
+ const familyPeople=new Map(allNPCs().map(n=>[n.id,n]));
+ for(const n of familyPeople.values()){
   normalizeNPC(n,n.type);if(!n.alive||seen.has(n.id))continue;seen.add(n.id);
   const oldAge=n.age;n.age=n.birthYear!=null?Math.max(0,year-n.birthYear-(n.birthMonth>1?1:0)):n.age+1;parentingMilestone(n,oldAge);
   if([8,12,18].includes(n.age)&&n.age!==oldAge){const oldRole=n.role;n.role=npcCareerFor(n);n.roleHistory.push({year,role:n.role});rememberNPC(n,'milestone',n.age+' yaşında '+n.role+' yoluna girdi.',2);if(closeIds.has(n.id)&&oldRole!==n.role)log(safeText(n.name)+' artık '+safeText(n.role)+'.');}
@@ -10869,6 +10883,9 @@ function familyTick(){
    if(isAdultPlayerChild(n)){
     const rec=ensureAdultChildPartnerRecord(n,ensureFamilyBranches()),linked=n.partner.statusFlags?.sourceNPCId?adultChildMatchSource(n.partner.statusFlags.sourceNPCId):null;
     if(linked||rec)syncAdultChildPartner(n);
+   }else if(familyPeople.has(n.partner.id)){
+    const spouse=familyPeople.get(n.partner.id);
+    Object.assign(n.partner,{age:spouse.age,health:spouse.health,alive:spouse.alive});
    }else{
     n.partner.age=(n.partner.age??Math.max(18,n.age-1))+1;if(n.partner.alive!==false&&Math.random()<npcDeathRisk(n.partner)){n.partner.alive=false;rememberNPC(n,'loss','Eşini kaybetti.',5);if(closeIds.has(n.id))log(safeText(n.name)+' eşini kaybetti.','bad');}
    }
@@ -10878,21 +10895,17 @@ function familyTick(){
    if(isAdultPlayerChild(n))registerAdultChildPartner(n,partner,null,'autonomous');else n.partner=partner;
    rememberNPC(n,'family',partner.name+' ile ocak kurdu.',4);if(closeIds.has(n.id))log(safeText(n.name)+' '+safeText(partner.name)+' ile ocak kurdu.','good');
   }
-  const fertile=!npcLifeBlocksNormalInteraction(n)&&n.partner?.alive&&!npcLifeBlocksNormalInteraction(n.partner)&&n.age>=18&&n.partner.age>=18&&(n.gender==='female'?n.age:n.partner.age)<45;
-  if(n!==s.partner&&familyBranchCanGrow()&&fertile&&Math.random()<familyBranchBirthChance(n)){
-   const g=pick(['male','female']),child=normalizeNPC({name:pick(cfg[g]),gender:g,age:0,type:'Çocuk',alive:true,birthYear:year,birthMonth:1,parentIds:[n.id,n.partner.id],rel:rng(65,85),realm:n.realm||s.realm,place:n.place||s.place,tribe:n.tribe||s.tribe},'Çocuk');
-   n.descendants.push(child);n.children++;rememberNPC(n,'family',child.name+' dünyaya geldi.',5);
-   if(isAdultPlayerChild(n)){const p=ensureAdultChildProfile(n),f=ensureFamilyBranches();p.births++;f.grandchildrenBorn++;p.familyReadiness=clamp(p.familyReadiness+3);familyBranchRecord(n,child.name+' dünyaya geldi; soyun yeni kuşağına katıldı.','birth',{grandId:child.id});}
-   if(closeIds.has(n.id))log(safeText(n.name)+' ailesine '+safeText(child.name)+' katıldı.','major');
-  }
+  const spouse=familyPeople.get(n.partner?.id)||n.partner;
+  if(n!==s.partner&&spouse?.alive&&!npcLifeBlocksNormalInteraction(n)&&!npcLifeBlocksNormalInteraction(spouse)&&
+    familyBranchCanGrow()&&familyPair(n,spouse)&&Math.random()<familyBranchBirthChance(n))expectNPC(n,spouse);
   if(n.age>45)n.health=clamp(n.health-rng(0,2));
   if(Math.random()<npcDeathRisk(n)){registerNPCDeath(n,npcDeathCauseLabel(n),{inherit:true});}
  }
  tickNPCSocialNetwork(year);parentingYearTick();guardianshipYearTick();friendshipYearTick();workplaceYearTick();familyBranchYearTick();familyDynamicsYearTick();separationYearTick();
  stateYearTick();
- if(canHaveChild()&&Math.random()<.18){s.pregnancy={remaining:9};log('Ocağınızda bir çocuk bekleniyor.','major');}
+ if(canHaveChild()&&Math.random()<.18){s.pregnancy=familyPair(s,s.partner);log('Ocağınızda bir çocuk bekleniyor.','major');}
 }
-function ageUp(){if(!s?.alive)return;if(s.pendingEventId||s.pendingDecision){notice('Önce son karar kartını çöz.');return;}if(s.monthsRemaining>0){notice('Yeni yıla geçmeden önce kalan haklar atlanmalı.');return;}s.age++;s.monthsRemaining=12;s.lastAction=null;if(s.age>40)apply({health:-rng(0,2)});familyTick();horseYearTick();toyYearTick();housingYearTick();lifePurposeYearTick();healthAgeTick();elderYearTick();ensureLifeVariety();checkAchievements();mortality();if(s.alive){log(animalYearName(s.year+s.age)+' Yılı başladı; bu yıl 12 eylem hakkın var.','major');if(s.age>=18&&!s.captive&&!s.exile&&!s.military.called)militaryCall();else if(s.age>=18&&!s.captive&&!s.exile&&!s.military.active&&s.military.served&&Math.random()<.08){s.military.called=false;militaryCall();}if(!s.pendingDecision&&!s.pendingEventId&&(s.age===18||s.age===50||s.age===65||Math.random()<.65))triggerContextEvent(true,{kind:'year',month:1});}render();save();}
+function ageUp(){if(!s?.alive)return;if(s.pendingEventId||s.pendingDecision){notice('Önce son karar kartını çöz.');return;}if(s.monthsRemaining>0){notice('Yeni yıla geçmeden önce kalan haklar atlanmalı.');return;}s.age++;s.monthsRemaining=12;s.lastAction=null;inactiveSkills();if(s.age>40)apply({health:-rng(0,2)});familyTick();horseYearTick();toyYearTick();housingYearTick();lifePurposeYearTick();healthAgeTick();elderYearTick();ensureLifeVariety();checkAchievements();mortality();if(s.alive){log(animalYearName(s.year+s.age)+' Yılı başladı; bu yıl 12 eylem hakkın var.','major');if(s.age>=18&&!s.captive&&!s.exile&&!s.military.called)militaryCall();else if(s.age>=18&&!s.captive&&!s.exile&&!s.military.active&&s.military.served&&Math.random()<.08){s.military.called=false;militaryCall();}if(!s.pendingDecision&&!s.pendingEventId&&(s.age===18||s.age===50||s.age===65||Math.random()<.65))triggerContextEvent(true,{kind:'year',month:1});}render();save();}
 function die(){if(!s?.alive)return;if(ensureCaravanTrade().guild.convoys.active)caravanConvoyFinish('cancelled','Aracı öldüğü için ortak sevkiyat iptal edildi.');if(ensureCaravanTrade().contracts.active)caravanContractFinish('void','Sözleşme sahibinin vefatıyla yükümlülük kapatıldı.');const q=ensureSuccession(),cause=deathCauseLabel(),heirs=livingHeirs();s.alive=false;s.pendingEventId=null;s.pendingDecision=null;s.pendingEventContext=null;clearTransient();
  const elder=s.age>=50?ensureElderLife():null;s.deathRecord={name:s.name,age:s.age,year:s.year+s.age,role:s.role,retiredRole:s.retiredRole||null,prestige:s.prestige,wealth:s.wealth,cause,will:s.will,prepared:q.prepared,chosenHeirId:q.chosenHeirId,familyHarmony:q.familyHarmony,lastWish:q.lastWish,assets:[...s.assets],heirlooms:['sword','spear'].filter(id=>equipmentCraftedInfo(id)).map(id=>({id,...equipmentCraftedInfo(id),condition:equipmentCondition(id),heirId:q.heirloomHeirs[id]||null})),workshop:workshopLegacySnapshot(),caravanTrade:caravanLegacySnapshot(),credit:creditLegacySnapshot(),toyFestival:toyLegacySnapshot(),lifePurpose:purposeLegacySnapshot(),reputation:communityReputationSnapshot(),heirs:heirs.map(n=>({id:n.id,name:n.name,age:n.age})),familyCareLegacy:JSON.parse(JSON.stringify(ensureFamilyBranches().careLegacies.slice(0,8))),siblingHeritage:familySiblingHeritageSnapshot(),elder:elder?{standing:elder.standing,purpose:elder.purpose,careSupport:elder.careSupport,councils:elder.councils,lessons:elder.lessons,reconciliations:elder.reconciliations,delegations:elder.delegations,memoriesShared:elder.memoriesShared}:null};
  log(`${s.age} yaşında, ${s.year+s.age} yılında yaşamın sona erdi. Neden: ${cause}.`,'bad');s.legacy.past.push({...s.deathRecord});s.legacy.purposes=Array.isArray(s.legacy.purposes)?s.legacy.purposes:[];s.legacy.purposes.unshift({name:s.name,year:s.year+s.age,purpose:s.deathRecord.lifePurpose});s.legacy.purposes=s.legacy.purposes.slice(0,30);render();save();showHeirModal();}
@@ -10927,7 +10940,7 @@ function continueAsHeir(i){
   }
  }
  if(s.caravanTrade?.inheritedRivals){s.careerContacts.push(...s.caravanTrade.inheritedRivals);delete s.caravanTrade.inheritedRivals;}
- s=migrateState(s);familyInheritCareAncestry(deathRecord,old.name,c.id);familyInheritSiblingHeritage(deathRecord?.siblingHeritage,old.name,c.id);if(s.assets.includes('horse')&&!horses().length)horses().push(createHorse());s.communityReputation=inheritCommunityReputation(oldCommunity,old.name);ensureCommunityReputation();s.lastInheritance={from:old.name,year:old.year+old.age,equal,wealth:share.wealth,creditEstate,workshopInherited:share.assets.includes('smithy'),caravanInherited:share.assets.includes('caravan_share'),assets:[...share.assets],heirlooms:Object.keys(heirlooms).filter(id=>equipmentHasItem(id)).map(id=>({id,...heirlooms[id]})),prepared:oldSuccession.prepared,familyHarmony:oldSuccession.familyHarmony,lastWish:oldSuccession.lastWish,familyCareLegacy:deathRecord?.familyCareLegacy||[],deathRecord};
+ inheritPersonalHistory(old,c);s=migrateState(s);familyInheritCareAncestry(deathRecord,old.name,c.id);familyInheritSiblingHeritage(deathRecord?.siblingHeritage,old.name,c.id);if(s.assets.includes('horse')&&!horses().length)horses().push(createHorse());s.communityReputation=inheritCommunityReputation(oldCommunity,old.name);ensureCommunityReputation();s.lastInheritance={from:old.name,year:old.year+old.age,equal,wealth:share.wealth,creditEstate,workshopInherited:share.assets.includes('smithy'),caravanInherited:share.assets.includes('caravan_share'),assets:[...share.assets],heirlooms:Object.keys(heirlooms).filter(id=>equipmentHasItem(id)).map(id=>({id,...heirlooms[id]})),prepared:oldSuccession.prepared,familyHarmony:oldSuccession.familyHarmony,lastWish:oldSuccession.lastWish,familyCareLegacy:deathRecord?.familyCareLegacy||[],deathRecord};
  const favored=!equal&&old.will===c.id;for(const sib of s.siblings.filter(n=>n.alive)){if(favored)adjustNPC(sib,{rel:-8,trust:-7,grudge:12},old.name+' ardından mirasın tek elde kalmasını kolay unutmadı.');else if(oldSuccession.prepared&&oldSuccession.familyHarmony>=60)adjustNPC(sib,{rel:4,trust:5,grudge:-5},old.name+' hayattayken paylaşımı açıkça konuşmuştu.');}
  if(favored&&s.siblings.some(n=>n.alive))recordPublicWord('inheritance',old.name+' ardından mirasın büyük kısmının sana kaldığı aile içinde konuşuluyor.',{honor:-2,reliability:-1},{severity:18,polarity:-1,truth:true,knownIds:s.siblings.filter(n=>n.alive).map(n=>n.id),sourceId:s.siblings.find(n=>n.alive)?.id||null});
  const inheritanceSibling=s.siblings.find(n=>n.alive);if(inheritanceSibling)scheduleDelayedEvent({id:'inheritance_aftershock',years:[1,2],payload:{detail:(favored?'Mirasın büyük kısmı sana kaldı. ':'Miras paylaştırıldı. ')+(oldSuccession.lastWish?'Son dileği: '+oldSuccession.lastWish:'Aile şimdi yeni düzene alışıyor.'),favored,parentName:old.name}},{targetId:inheritanceSibling.id,sourceEventId:'heir_succession'});if(favored){const inheritanceParties=[...s.siblings.filter(n=>n.alive),...s.parents.filter(n=>n.alive)].filter((n,i,a)=>a.findIndex(x=>x.id===n.id)===i);if(inheritanceParties.length>=2&&!familyConflictForPair(inheritanceParties[0],inheritanceParties[1]))createFamilyConflict(inheritanceParties[0],inheritanceParties[1],'inheritance',{heat:58,reason:old.name+' ardından kalan malın ve sözün adil olup olmadığı konusunda anlaşamıyorlar.'});}
@@ -11445,7 +11458,6 @@ function configureRules(){
  );
 }
 configureRules();
-init();
 
 
 /* v21 — 50+ active elder-life decisions. */
@@ -11615,3 +11627,6 @@ if(firstStepsV94){
  firstStepsV94.choices=[['Bir adım daha atmayı dene',{health:1,skill:1}],['Dengeni bulmak için dur',{health:2}]];
 }
 // Hafif gelişim anıları dışında 0-4 yaş bakımı günlük yaşam tick'inde kendiliğinden gerçekleşir.
+
+// Restore only after every event pack has registered its cards.
+init();
