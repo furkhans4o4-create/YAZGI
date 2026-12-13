@@ -403,7 +403,7 @@ body.hub-visible #yazgiHub{display:block}
  <div class="timebox">
    <div class="monthrights" id="monthRights">12/12 eylem hakkı</div>
    <button id="season" onclick="advanceSeason()">3 ay ilerle</button>
-   <button class="agebtn" id="ageBtn" onclick="passOneYear()">1 Yıl Geçir</button>
+   <button class="agebtn" id="ageBtn" onclick="passOneYear(true)">1 Yıl Geçir</button>
  </div>
 </section>
    <section class="panel">
@@ -970,7 +970,7 @@ function setupSwipeCard(){
  card.onpointercancel=()=>{drag=false;card.classList.remove("dragging");reset()};
 }
 document.addEventListener("keydown",e=>{
- if(!currentDecisionPayload()||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector(".modalwrap.show"))return;
+ if(document.body?.classList.contains("hub-visible")||$("panel")?.open||!currentDecisionPayload()||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector(".modalwrap.show"))return;
  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){e.preventDefault();animateSwipeOut(0)}
  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){e.preventDefault();animateSwipeOut(1)}
 });

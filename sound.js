@@ -44,7 +44,7 @@ function startAudio(){
  document.addEventListener('visibilitychange',()=>document.hidden?audio.suspend():audio.resume());
 }
 function actionCue(action){
- const id=action.id||'';
+ const id=String(action.id||'');
  if(action.kind==='work'&&s.role==='Demirci'||action.kind==='workshop')cue('forge');
  else if(id==='ok'||id==='archery')cue('archery');
  else if(id==='at'||id==='horse')cue('horse');

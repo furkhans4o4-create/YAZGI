@@ -73,7 +73,7 @@ function refreshScene(){
 }
 function bootShell(){
  if(!document.body)return;
- storeOptions();translateShell();document.addEventListener('pointerdown',startAudio);document.addEventListener('keydown',startAudio);
- document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();setScreen(!(window.desktop?window.fullMode:document.fullscreenElement));window.fullMode=!window.fullMode;}});
+ storeOptions();translateShell();if(window.desktop&&prefs.resolution!=='auto')setScreen(false);document.addEventListener('pointerdown',startAudio);document.addEventListener('keydown',startAudio);
+ document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();setScreen(window.desktop?'toggle':!document.fullscreenElement);}});
  if(!s&&new URLSearchParams(location.search).has('play'))openNew();
 }

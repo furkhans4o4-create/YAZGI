@@ -1,5 +1,23 @@
 # YAZGI
 
+## 2.0 · İlk oynanabilir alfa
+
+Bu dal oyun testi içindir. Ana dalı değiştirmez. Çevrimdışı tarayıcı sürümü için ZIP dosyasını çıkardıktan sonra index.html dosyasını aç. Windows x64 derlemesi için Windows PowerShell ile proje kökünde `powershell.exe -NoProfile -File .\desktop\build.ps1` çalıştır. Paket dist altında oluşur. Çalışma ortamı ve lisans bilgileri [NOTICE.md](NOTICE.md) dosyasındadır.
+
+- **3 ay ilerle** mesleğin ve sağlığın elveriyorsa işi sürdürür. **Yılı tamamla** kalan aylarda dünyayı ilerletir. Doğum, sefer sonucu, kritik sağlık ve zamanı gelen kararlar otomatik ilerlemeyi kesebilir.
+- **Kayıtlar** üç elle kayıt yuvası, otomatik kayıt, önceki kopya ve JSON taşıma sunar. Windows profili YAZGI.exe yanındaki YAZGI-data altında tutulur. Önceki web sürümünün kaydına yalnız aynı tarayıcı ve kökenden erişilir. Yeni ortam eski kaydı doğrudan göremez.
+- **Harita** şematiktir. Göç maliyeti, yol riski ve yanına alacağın hane üyeleri seçime bağlıdır. [Tarihsel kapsam ve varsayımlar](docs/TAKVIM.md).
+- **Olaylar** 4.218 tanım içerir. Numaralı varyasyonların aynı önermeyi tekrar etmesi engellenir. Özgün olay geçmişi soyla taşınır. Gündelik faaliyetlerin tekrarına izin verilir.
+- **Masaüstü** F11, pencere seçenekleri ve yerel başarımları içerir. Steam adaptör noktası desktop/achievements.cjs içindedir. SDK, mağaza başvurusu, imzalama ve çevrimiçi eşitleme dahil değildir.
+- **Teknik test** için `node --test tests/*.test.cjs`. Tam regresyon turunda 2.209 test geçti. Son sunum ve paketleme değişikliklerinden sonra 23 hedefli eski test ve 13 yeni test geçti. Paketteki web dosyaları Chromium ile denetlendi. Windows üzerinde açılış ve uzun oyun dengesi henüz doğrulanmadı.
+
+### Açık işler
+
+İngilizce menü ve ayarlar kısmi. Oyun metni Türkçe. Mekân ve karakter katmanlarının çeşitliliği ile sentezlenmiş seslerin miksajı geliştirilmeli. Olay paketleri yapısal denetimden geçti. Tek tek tüm seçeneklerin anlam denetimi, uzun nesiller boyunca bellek ve depolama ölçümü, ekonomi ve ölüm oranları için geniş kapsamlı denge çalışması sürüyor. Bu sürüm ticari yayına hazır değildir.
+
+## Önceki sürümün geliştirme notları
+
+
 İslamiyet öncesi Türk dünyasında geçen özgün PC yaşam simülasyonu.
 
 ## Şu an çalışan omurga

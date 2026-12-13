@@ -267,7 +267,7 @@ function makeTargetFriend(n,type='Dost'){
  if(!n)return;const ri=s.rivals.findIndex(x=>x.id===n.id);if(ri>=0)s.rivals.splice(ri,1);n.type=type;if(!s.friends.some(x=>x.id===n.id))s.friends.push(n);ensureFriendProfile(n);autoCreateFriendCircle();n.statusFlags=n.statusFlags||{};n.statusFlags.oldComrade=true;rememberNPC(n,'bond','Eski sefer bağınız dostluğa dönüştü.',6);
 }
 function makeTargetRival(n,type='Rakip'){
- if(!n)return;const fi=s.friends.findIndex(x=>x.id===n.id);if(fi>=0)s.friends.splice(fi,1);n.type=type;if(!s.rivals.some(x=>x.id===n.id))s.rivals.push(n);n.statusFlags=n.statusFlags||{};n.statusFlags.oldComrade=true;rememberNPC(n,'hurt','Eski sefer bağınız açık husumete dönüştü.',7);
+ if(!n)return;const fi=s.friends.findIndex(x=>x.id===n.id);if(fi>=0)s.friends.splice(fi,1);n.type=type;if(!s.rivals.some(x=>x.id===n.id))s.rivals.push(n);n.statusFlags=n.statusFlags||{};const sharedService=s.military.comrades.some(c=>c.id===n.id);if(sharedService)n.statusFlags.oldComrade=true;rememberNPC(n,'hurt',sharedService?'Eski sefer bağınız açık husumete dönüştü.':'Otlak anlaşmazlığı dostluğunuzu sona erdirdi.',7);
 }
 
 function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -10720,7 +10720,7 @@ function accessIssue(a){
  else if(a.kind!=='wait')return 'Eylem bulunamadı.';
  return s.age<min?`${min} yaşında açılır.`:'';
 }
-function canSpendMonth(){if(!s?.alive)return false;if(s.pendingEventId||s.pendingDecision){notice('Önce karar kartını çöz.');return false;}if(s.monthsRemaining<=0){notice('Bu yıl için eylem hakkın kalmadı. 1 Yıl Geçir ile devam et.');return false;}return true;}
+function canSpendMonth(){if(!s?.alive)return false;if(s.pendingEventId||s.pendingDecision){notice('Önce karar kartını çöz.');return false;}if(s.monthsRemaining<=0){notice('Bu yıl için eylem hakkın kalmadı. Yeni yıl düğmesiyle devam et.');return false;}return true;}
 function performAction(a,work,reason){const issue=accessIssue(a);if(issue){notice(issue);return false;}$('gameNotice').textContent='';s.lastAction={...a,age:s.age,year:s.year+s.age,month:currentMonth()};work();s.wealth=Math.max(0,Math.round(s.wealth));return spendMonth(reason,a);}
 function spendMonth(reason='',action={kind:'wait'}){
  if(!canSpendMonth())return false;const month=currentMonth();s.monthsRemaining--;if(reason)log(`<b>${month}. Ay:</b> ${reason}`);monthlyTick(month,action);if(s.alive)actionCue(action);if(s.alive){trackLifeVarietyAction(action);trackLifePurposeAction(action);}
@@ -10754,16 +10754,17 @@ function simulateMonth(month,action,allowEvent){
  familyMonth(month,people);if(s.health>0)promptDue(month);
  checkAchievements();if(s.health<=0)die();if(s.alive&&allowEvent){const returned=!!s.flags.postCampaignFamilyPending&&!s.captive&&!s.exile&&!s.military.active;const shown=returned&&triggerContextEvent(true,{kind:'year',familyReturn:true,month});if(shown)delete s.flags.postCampaignFamilyPending;else triggerContextEvent(true,{...action,month});}
 }
-function passOneYear(){
+function passOneYear(pause=false){
  if(!s?.alive)return;
  if(s.pendingEventId||s.pendingDecision){notice('Önce karar kartını çöz.');return;}
+ s.interrupt=null;
  const unused=s.monthsRemaining??12;
  while(s.alive&&s.monthsRemaining>0){
-  const month=currentMonth();
+  const month=currentMonth(),wasCaptive=s.captive,onCampaign=s.military.active;
   s.lastAction={kind:'wait',age:s.age,year:s.year+s.age,month};
   s.monthsRemaining--;
   monthlyTick(month,{kind:'wait'},false);
-  if(s.pendingEventId||s.pendingDecision){render();save();return;}
+  if(s.pendingEventId||s.pendingDecision||pause&&(s.interrupt||s.health<25||s.captive&&!wasCaptive||onCampaign&&!s.military.active)){render();save();return;}
  }
  if(!s.alive){render();save();return;}
  if(unused>0)log(unused===12?'Bu yılı doğrudan geride bıraktın.':`Kalan ${unused} eylem hakkını kullanmadan yılı tamamladın.`,'major');

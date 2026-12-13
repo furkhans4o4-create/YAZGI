@@ -114,7 +114,7 @@ function advanceSeason(){
  s.interrupt=null;
  const count=Math.min(3,s.monthsRemaining);
  for(let i=0;i<count;i++){
-  const month=currentMonth(),job=currentCareer()?.role;
+  const month=currentMonth(),job=currentCareer()?.role,onCampaign=s.military.active,wasCaptive=s.captive;
   const working=job&&!s.captive&&!s.military.active&&s.health>40&&!accessIssue({kind:'work'});
   const action={kind:working?'work':'wait',month,age:s.age,year:s.year+s.age};
   s.lastAction=action;
@@ -122,8 +122,13 @@ function advanceSeason(){
   s.monthsRemaining--;monthlyTick(month,action,false);
   if(!s.alive)break;
   trackLifeVarietyAction(action);trackLifePurposeAction(action);
+  if(onCampaign&&!s.military.active||!wasCaptive&&s.captive)s.interrupt='Sefer sonucu';
   if(s.interrupt||s.pendingEventId||s.pendingDecision||s.health<30)break;
-  if(working&&i===count-1)triggerContextEvent(true,action);
+  if(i===count-1){
+   if(working)triggerContextEvent(true,action);
+   else if(s.age<5)triggerContextEvent(true,{kind:'guardian',month});
+   else if(!s.captive&&!s.military.active&&Math.random()<.35)triggerContextEvent(true,{kind:'year',month});
+  }
  }
  if(s.interrupt)notice(s.interrupt+' nedeniyle zaman durdu.');
  render();save();
