@@ -363,7 +363,7 @@ body.hub-visible #yazgiHub{display:block}
 <body class="hub-visible">
 <div id="yazgiHub" role="dialog" aria-modal="true" aria-label="YAZGI ana menü">
 <div class="h-wrap">
- <div class="h-bar"><span>◆ &nbsp; FOX BRINK</span><span>2.0 &nbsp; / &nbsp; ALFA 01</span></div>
+ <div class="h-bar"><span>◆ &nbsp; FOX BRINK</span><span>2.0 &nbsp; / &nbsp; ALFA 02</span></div>
  <div class="h-intro"><div>
   <div class="h-kicker" data-word="13"></div>
   <h1>YAZGI</h1>
@@ -377,6 +377,7 @@ body.hub-visible #yazgiHub{display:block}
 </div></div>
 <dialog id="panel"><header><h2 id="panelTitle"></h2><button onclick="$('panel').close()" data-word="12"></button></header><div id="panelBody"></div></dialog>
 <div class="app">
+ <aside role="alert" id="saveConflict" hidden>Başka bir sekme kaydı değiştirdi. Bu sekmede otomatik kayıt durdu. Bu yaşamı ayrı bir yuvaya kaydedebilir veya güncel otomatik kaydı yükleyebilirsin. <button onclick="savePanel()">Kayıtlar</button></aside>
  <div class="top">
   <div><div class="brand">YAZGI</div></div>
   <div><button onclick="worldMap()">Harita</button> <button onclick="savePanel()" data-word="2"></button> <button onclick="settings()" data-word="3"></button> <button id="hubHomeButton" type="button">Ana menü</button><button onclick="openNew()">+ Yeni Yazgı</button></div>
@@ -399,6 +400,11 @@ body.hub-visible #yazgiHub{display:block}
  <div class="age"><span id="age">0</span> <small>yaş</small>
    <div class="note" id="status"></div>
    <div class="calendarline" id="calendarLine">-</div>
+ </div>
+ <div id="periodPlan" hidden>
+   <label for="planSelect">Dönem planı</label>
+   <select id="planSelect" onchange="s.planSelection=this.value;save()"></select>
+   <button type="button" onclick="runPlan($('planSelect').value)" title="Bir karar, önemli gelişme veya yıl sonunda durur.">Karara kadar ilerle</button>
  </div>
  <div class="timebox">
    <div class="monthrights" id="monthRights">12/12 eylem hakkı</div>
@@ -1243,6 +1249,7 @@ function unlock(id){if(!s.achievements.includes(id)){s.achievements.push(id);win
 <script src="life.js"></script>
 <script src="saves.js"></script>
 <script src="world.js"></script>
+<script src="plans.js"></script>
 <script src="sound.js"></script>
 <script src="portrait.js"></script>
 <script src="interface.js"></script>

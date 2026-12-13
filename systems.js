@@ -6990,7 +6990,10 @@ function educationEvaluation(id){
 }
 function studyEducation(id){
  const def=EDUCATION_TRACKS[id];if(!def)return;
- performAction({kind:'education',id},()=>{
+ performAction({kind:'education',id},()=>educationMonth(id),def.name+' için bir ay eğitim ve talim yaptın.');
+}
+function educationMonth(id){
+  const def=EDUCATION_TRACKS[id];
   const e=ensureEducation(),p=educationProfile(id),mentor=educationMentor(id,true),peers=educationPeers(id,2),before=p.rank;
   e.activeTrack=id;p.months++;p.rank=educationRankFor(p.months).name;skillGain(def.skill,rng(2,4));apply({skill:1,happiness:1});addExperience(def.path);s.path=def.path;
   adjustNPC(mentor,{rel:1,trust:1,respect:2},'Bir ay daha onun yanında öğrendin.');
@@ -6998,7 +7001,6 @@ function studyEducation(id){
   if(before!==p.rank){apply({prestige:2,happiness:2});log(def.name+' yolunda yeni basamağa geçtin: '+p.rank+'.','major');}
   if([6,18,36,60].includes(p.months))educationEvaluation(id);
   e.history.unshift({year:s.year+s.age,age:s.age,track:id,type:'study',rank:p.rank,mentorId:p.mentorId});e.history=e.history.slice(0,60);
- },def.name+' için bir ay eğitim ve talim yaptın.');
 }
 function educationInteraction(index,id){
  performAction({kind:'educationContact',index,id},()=>{
@@ -10791,11 +10793,12 @@ function takeRole(id){const r=D.careers.find(x=>x.id===id);if(!r)return;performA
   log(r.name+' görevini üstlendin.'+(s.age<18?' Büyüklerin gözetiminde yetişeceksin.':''),'good');if(id==='bey')unlock('bey');
  }else{p.failures++;p.reputation=clamp(p.reputation-1);log('Bu kez '+r.name+' görevi için kabul edilmedin.');}
 },'Görev görüşmeleriyle bir ay geçti.');}
-function workRole(){performAction({kind:'work'},()=>{
+function workRole(){performAction({kind:'work'},jobMonth,'Görevin üzerinde çalıştın.');}
+function jobMonth(){
  const r=D.careers.find(x=>x.name===s.role);if(!r)return;const result=careerWorkOutcome(r);
  if(result.success){if(r.path==='state')adjustStateCourt({influence:1,trust:1,support:r.id==='bey'?1:0,rival:r.id==='bey'?-1:0},r.name+' görevinde düzenli hizmet verdin.');log(safeText(r.name)+' görevinde verimli bir ay geçirdin; '+result.gain+' servet kazandın.','good');}
  else{if(r.path==='state')adjustStateCourt({trust:-1,rival:1},r.name+' görevinde aksayan bir ay geçirdin.');log(safeText(r.name)+' görevinde bu ay işler istediğin gibi gitmedi.');}
-},'Görevin üzerinde çalıştın.');}
+}
 function retireRole(){performAction({kind:'retire'},()=>{const cur=currentCareer();if(cur){cur.profile.history.push({year:s.year+s.age,retired:true});s.retiredRole=s.role;}if(s.workplace?.roleId)archiveWorkplace('görevi bırakma');s.role=null;apply({health:2,happiness:2});},'Ağır görevini bıraktın.');}
 function buyAsset(id){performAction({kind:'asset',id},()=>{const price=assetBuyPrice(id);s.wealth-=price;s.assets.push(id);ensureEconomy();assetState(id).condition=88;economyLedger('purchase',-price,id+' alımı');if(id==='horse'){const stable=ensureHorseStable();if(!stable.horses.length)stable.horses.push(createHorse());}if(id==='yurt'){const h=ensureHousing();h.ownCapacity=4+h.expansions*2;recordHousing('Kendi yurdunu kurmaya uygun bir yurt edindin.');}apply({happiness:3});},'Alım ve takasla bir ay geçti.');}
 function sellAsset(id){if(id==='horse'){const h=horses()[0];return h?horseAction('sell',h.id):false;}performAction({kind:'asset',id,sell:true},()=>{const value=assetSaleValue(id);s.assets=s.assets.filter(x=>x!==id);s.wealth+=value;delete ensureEconomy().assetState[id];ensureEquipment();if(id==='smithy'){const w=ensureWorkshop();w.materials=Object.fromEntries(Object.keys(WORKSHOP_MATERIALS).map(k=>[k,0]));w.items=[];w.clients=[];}if(id==='caravan_share')s.caravanTrade=null;economyLedger('sale',value,id+' satışı');},'Varlığını takas ettin.');}
@@ -11099,7 +11102,7 @@ function triggerContextEvent(force=false,context=s.lastAction||{}){
  if(!s?.alive||s.pendingEventId||s.pendingDecision)return false;
  // Bebeklikte bakım kendiliğinden ilerler. Her ay rastgele bir karar kartı zorlamayız.
  if(context.kind==='guardian'&&s.age<5&&Math.random()>(s.age===0?.30:s.age===1?.38:.45))return false;
- const eligible=eligibleContextEvents(context);let pool=eligible.filter(e=>!e.fallback);if(!pool.length){pool=eligible.filter(e=>e.fallback);if(s.exile&&!s.captive&&!s.military.active)pool=pool.filter(e=>e.cat==='Sürgün');}if(!pool.length)return false;
+ const eligible=eligibleContextEvents(context);let pool=eligible.filter(e=>!e.fallback);if(context.noFallback&&!pool.length)return false;if(!pool.length){pool=eligible.filter(e=>e.fallback);if(s.exile&&!s.captive&&!s.military.active)pool=pool.filter(e=>e.cat==='Sürgün');}if(!pool.length)return false;
  const due=pool.filter(e=>e.delayed&&dueDelayedRecord(e.id));const milestones=pool.filter(e=>e.milestone);if(context.kind==='year'&&milestones.length)pool=milestones;else if(context.kind==='year'&&due.length)pool=due;
  // Give each premise one vote instead of ten for ten phrasings.
  const themes=new Map();

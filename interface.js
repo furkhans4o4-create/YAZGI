@@ -44,7 +44,7 @@ function depart(i,j){
  const d=migrationDestinations()[i];if(d&&migrateTo(d.realm,d.place,['alone','household','kin'][j]))$('panel').close();
 }
 function refreshScene(){
- drawHero();translateShell();
+ drawHero();translateShell();renderPlan();
  const ready=s.monthsRemaining;
  $('season').textContent=ready?Math.min(3,ready)+' ay ilerle':'Yeni yıl';
  $('season').title='Sağlığın elverirse mesleğini sürdür. Önemli gelişmelerde dur.';

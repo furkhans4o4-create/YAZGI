@@ -1,15 +1,19 @@
 # YAZGI
 
-## 2.0 · İlk oynanabilir alfa
+## 2.0 · Tarayıcı alfası 02
 
-Bu dal oyun testi içindir. Ana dalı değiştirmez. Çevrimdışı tarayıcı sürümü için ZIP dosyasını çıkardıktan sonra index.html dosyasını aç. Windows x64 derlemesi için Windows PowerShell ile proje kökünde `powershell.exe -NoProfile -File .\desktop\build.ps1` çalıştır. Paket dist altında oluşur. Çalışma ortamı ve lisans bilgileri [NOTICE.md](NOTICE.md) dosyasındadır.
+[Tarayıcıda oyna](https://yazgi-foxbrink.vercel.app/)
 
+Vercel, `2.0` dalındaki güncellemeleri aynı adreste yayımlar. Düzenleme için HTML, CSS ve JavaScript kaynaklarını kullan. Yerelde `index.html` dosyasını açabilir veya `node scripts/web.cjs` ile web sürümünü `dist` altında hazırlayabilirsin. Masaüstü paketleme ve Steam entegrasyonu oyun tamamlanana kadar bekliyor.
+
+- **Dönem planı** yaşına ve koşullarına göre bakım, eğitim, çalışma, dinlenme veya gündelik yaşam sunar. **Karara kadar ilerle** önemli bir gelişmede ya da yılın sonunda durur. Hayat günlüğünde geçen ayları ve net değişimleri görebilirsin.
+- **Tarayıcı kayıtları** aynı adres ve tarayıcı profiline bağlıdır. Başka bir sekme kaydı değiştirirse eski sekmenin otomatik kaydı durur. O sekmedeki ilerlemeyi korumak için önce ayrı bir yuvaya kaydet. Ardından otomatik kaydı yükle.
 - **3 ay ilerle** mesleğin ve sağlığın elveriyorsa işi sürdürür. **Yılı tamamla** kalan aylarda dünyayı ilerletir. Doğum, sefer sonucu, kritik sağlık ve zamanı gelen kararlar otomatik ilerlemeyi kesebilir.
 - **Kayıtlar** üç elle kayıt yuvası, otomatik kayıt, önceki kopya ve JSON taşıma sunar. Windows profili YAZGI.exe yanındaki YAZGI-data altında tutulur. Önceki web sürümünün kaydına yalnız aynı tarayıcı ve kökenden erişilir. Yeni ortam eski kaydı doğrudan göremez.
 - **Harita** şematiktir. Göç maliyeti, yol riski ve yanına alacağın hane üyeleri seçime bağlıdır. [Tarihsel kapsam ve varsayımlar](docs/TAKVIM.md).
 - **Olaylar** 4.218 tanım içerir. Numaralı varyasyonların aynı önermeyi tekrar etmesi engellenir. Özgün olay geçmişi soyla taşınır. Gündelik faaliyetlerin tekrarına izin verilir.
 - **Masaüstü** F11, pencere seçenekleri ve yerel başarımları içerir. Steam adaptör noktası desktop/achievements.cjs içindedir. SDK, mağaza başvurusu, imzalama ve çevrimiçi eşitleme dahil değildir.
-- **Teknik test** için `node --test tests/*.test.cjs`. Tam regresyon turunda 2.209 test geçti. Son sunum ve paketleme değişikliklerinden sonra 23 hedefli eski test ve 13 yeni test geçti. Paketteki web dosyaları Chromium ile denetlendi. Windows üzerinde açılış ve uzun oyun dengesi henüz doğrulanmadı.
+- **Teknik testler** için `node --test tests/*.test.cjs` çalıştır. Dönem planı ve kayıt kontrollerini ayrı çalıştırmak için `node --test tests/browser.test.cjs tests/life.test.cjs` yeterli. Alfa 02 için 69 hedefli test ve Chromium ile iki sekmede kayıt kontrolü geçti. Uzun oyun dengesi henüz doğrulanmadı.
 
 ### Açık işler
 

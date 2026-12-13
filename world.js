@@ -100,13 +100,17 @@ function eventConsequences(ev,fx,n,i){
 }
 function promptDue(month){
  if(s.pendingDecision||s.pendingEventId||s.captive||s.exile||s.military.active||!s.alive)return false;
- const due=(s.delayedEvents||[]).find(d=>d.status==='pending'&&d.payload?.dueSerial<=lifeSerial(s.year+s.age,month));
- if(!due)return false;
- const e=EVENT_DECK.find(e=>e.id===due.eventId);
- if(!e||s.eventHistory.includes(e.id)||s.age>e.max||!npcById(due.targetId)?.alive){due.status='discarded';return false;}
- if(s.age<e.min||!e.choices.some(c=>!eventChoiceIssue(c)))return false;
- s.pendingEventId=e.id;s.pendingEventContext={year:s.year+s.age,age:s.age,kind:'year',month,targetId:due.targetId,delayedId:due.id};
- s.decisionOffset=0;activateLifeTab();return true;
+ const now=lifeSerial(s.year+s.age,month);
+ const queue=(s.delayedEvents||[]).filter(d=>d.status==='pending'&&d.payload?.dueSerial<=now)
+  .sort((a,b)=>a.payload.dueSerial-b.payload.dueSerial);
+ for(const due of queue){
+  const e=EVENT_DECK.find(e=>e.id===due.eventId);
+  if(!e||s.eventHistory.includes(e.id)||s.age>e.max||!npcById(due.targetId)?.alive){due.status='discarded';continue;}
+  if(s.age<e.min||!e.choices.some(c=>!eventChoiceIssue(c)))continue;
+  s.pendingEventId=e.id;s.pendingEventContext={year:s.year+s.age,age:s.age,kind:'year',month,targetId:due.targetId,delayedId:due.id,delayedPayload:due.payload};
+  s.decisionOffset=0;activateLifeTab();return true;
+ }
+ return false;
 }
 function advanceSeason(){
  if(!s?.alive||s.pendingDecision||s.pendingEventId)return;

@@ -27,9 +27,23 @@ function writeSlot(key,raw){
  if(prev&&prev!==raw&&readSlot(key))localStorage.setItem(key+'.bak',prev);
  localStorage.setItem(key,raw);
 }
+// Detect stale tabs even if their storage event has not yet arrived.
+let lastAuto=null;
+function externalSave(raw){
+ const changed=raw!==lastAuto;
+ $('saveConflict').hidden=!changed;
+ return changed;
+}
+if(document.body)window.addEventListener('storage',event=>{
+ if(event.key===AUTO||event.key===null)externalSave(localStorage.getItem(AUTO));
+});
 function save(){
  if(!s)return;
- try{writeSlot(AUTO,packed(s));return true;}
+ try{
+  if(externalSave(localStorage.getItem(AUTO)))return false;
+  const raw=packed(s);
+  writeSlot(AUTO,raw);lastAuto=raw;return true;
+ }
  catch{notice('Otomatik kayıt yapılamadı. Kayıtlar ekranından dosyaya aktar.');return false;}
 }
 function legacySnapshot(raw){
@@ -50,7 +64,7 @@ function restore(raw){
 }
 function load(){
  try{
-  const raw=localStorage.getItem(AUTO);if(!raw)return;
+  const raw=localStorage.getItem(AUTO);lastAuto=raw;externalSave(raw);if(!raw)return;
   if(restore(raw))return;
   const backup=localStorage.getItem(AUTO+'.bak');
   if(backup&&restore(backup)){notice('Otomatik kayıt bozuk. Önceki yedek açıldı.');return;}
@@ -89,7 +103,9 @@ function manualSave(i){
  writeSlot(SLOTS[i],packed(s));savePanel('Kaydedildi.');}catch{savePanel('Yazılamadı. Dosyaya aktararak yedekleyebilirsin.');}
 }
 function openSlot(i,backup=false){
- if(!restore(localStorage.getItem(SLOTS[i]+(backup?'.bak':''))))return savePanel('Bu kayıt açılamadı.');
+ const raw=localStorage.getItem(SLOTS[i]+(backup?'.bak':''));
+ if(!restore(raw))return savePanel('Bu kayıt açılamadı.');
+ if(i===0&&!backup){lastAuto=raw;externalSave(raw);}
  resumeGame();
 }
 function resumeGame(){

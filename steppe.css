@@ -65,3 +65,13 @@ dialog button,.fileButton{display:inline-block;border:1px solid #799693;backgrou
 .treeNode.self *,.treeNode.me *,.treeNode.player *{color:#fff}
 #tab-soy{max-width:100%;overflow:auto}
 .swipeMeta{color:#624723}
+.hero{gap:14px;flex-wrap:wrap}
+#periodPlan{width:clamp(190px,32%,260px);max-width:100%}
+#periodPlan label{display:block;color:#ffe1a2;text-align:center;font:600 13px/1.45 system-ui}
+#periodPlan select,#periodPlan button{display:block;width:100%;margin:6px 0 0;padding:10px 8px;border-radius:6px;font:600 14px/1.35 system-ui}
+#periodPlan select{background:#142332;color:#ffe4bb;border:1px solid #89795c;opacity:1}
+#periodPlan button{background:#276564;color:#fff6de;border:1px solid #72aaa0}
+#periodPlan button:hover{background:#357b78}
+@media(max-width:680px){#periodPlan{order:3;width:100%}.hero .age{flex:1;min-width:95px}}
+#saveConflict{padding:12px;background:#ffdf9d;color:#352512;border-radius:6px;font:600 14px/1.6 system-ui}
+#saveConflict button{margin-left:6px}
