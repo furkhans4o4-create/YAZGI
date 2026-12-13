@@ -398,6 +398,7 @@ body.hub-visible #yazgiHub{display:block}
  </div>
  <div class="timebox">
    <div class="monthrights" id="monthRights">12/12 eylem hakkı</div>
+   <button id="season" onclick="advanceSeason()">3 ay ilerle</button>
    <button class="agebtn" id="ageBtn" onclick="passOneYear()">1 Yıl Geçir</button>
  </div>
 </section>
@@ -906,6 +907,7 @@ function render(){
  $("skillGrid").innerHTML=[
  ["riding","Binicilik"],["archery","Okçuluk"],["combat","Savaş"],["craft","Zanaat"],["literacy","Bitig"],["trade","Ticaret"]
  ].map(([k,n])=>`<div class="skillpill"><span>${n}</span><b>${s.skills[k]||0}</b></div>`).join("");
+ $("season").disabled=!s.alive||!!s.pendingDecision||!!s.pendingEventId;
  $("ageBtn").disabled=!s.alive||!!s.pendingEventId||!!s.pendingDecision;$("ageBtn").style.opacity=$("ageBtn").disabled?.45:1;$("profile").classList.toggle("dead",!s.alive);
  setTabLock("tabBtnFaaliyet","faaliyet","Faaliyetler");
  setTabLock("tabBtnGorev","gorev","Görev");
@@ -1236,6 +1238,7 @@ function unlock(id){if(!s.achievements.includes(id)){s.achievements.push(id);let
 <script src="conditional-events-trade.js"></script>
 <script src="conditional-events-conflict.js"></script>
 <script src="life.js"></script>
+<script src="world.js"></script>
 <script src="systems.js"></script>
 <script>
 /* Main menu controls are deliberately isolated from all simulator variables. */

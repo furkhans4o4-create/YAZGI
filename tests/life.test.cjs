@@ -19,3 +19,23 @@ test('heir keeps chosen parent and career, not subsequent spouse',()=>{
  s.children=[normalizeNPC({name:'Kaya',age:27,parentIds:[s.id,'bio'],role:'Demirci',roleHistory:[{year:s.year+54,role:'Demirci'}]})];die();continueAsHeir(0);save();load()`);
  assert.equal(run('s.parents[1].id'),'bio');assert.equal(run('s.origins.role'),'Demirci');assert.equal(run('s.careerMonths.smith'),24);
 });
+test('all packs have unique identities and every social outcome has a selector',()=>{
+ const {run}=game();assert.ok(run('new Set(EVENT_DECK.map(e=>e.id)).size===EVENT_DECK.length'));
+ assert.ok(run('EVENT_DECK.every(e=>e.target||e.choices.every(c=>!Object.keys(c[1]).some(k=>k.startsWith("target"))))'));
+ run('s.age=5;s.eventHistory=["child5_oyun_taslari_1"]');
+ assert.ok(run('!eligibleContextEvents({kind:"year"}).some(e=>e.id.startsWith("child5_oyun_taslari_"))'));
+});
+test('the same friend returns after exactly 36 months across saves',()=>{
+ const {run}=game();run(`s.age=10;s.friends=[normalizeNPC({id:'friend1',name:'Ay',age:11})];s.pendingEventId='reed_mark';s.pendingEventContext={month:4,targetId:'friend1'};chooseContextEvent(0);save();load();s.age+=3;`);
+ assert.equal(run('promptDue(3)'),false);assert.equal(run('promptDue(4)'),true);assert.equal(run('s.pendingEventContext.targetId'),'friend1');
+ assert.equal(run('s.pendingEventId'),'reed_witness');
+});
+test('744 closes the earlier court and its offices exactly once',()=>{
+ const {run}=game();run(adult+`s.realm=secondRealm;s.year=744-s.age;s.role='Elçi';ensureStateCourt().activePolicies=[{id:'old'}];changeRule();changeRule();`);
+ assert.equal(run('s.realm'),"Uygur Kağanlığı");assert.equal(run('s.role'),null);assert.equal(run('s.regimes.length'),1);
+ assert.equal(run('s.stateCourt.activePolicies.length'),0);assert.equal(run('realmFor(westRealm,"Talas",704)'),"Türgiş Kağanlığı");
+});
+test('important births interrupt seasonal automation',()=>{
+ const {run}=game();run(adult+`s.partner=normalizeNPC({gender:'female',name:'Al',age:28});s.married=true;s.pregnancy={remaining:2};advanceSeason()`);
+ assert.equal(run('s.monthsRemaining'),10);assert.equal(run('s.children.length'),1);
+});

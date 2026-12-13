@@ -63,6 +63,7 @@ function inheritPersonalHistory(old,c){
  s.origins={birthYear:c.birthYear??s.year,birthMonth:c.birthMonth||1,memories:c.memories||[],roles:c.roleHistory||[],
   traits:c.traits||[],goal:c.goal,upbringing:c.upbringing,role:c.role};
  s.postpartum=c.postpartum||0;
+ s.delayedEvents=(old.delayedEvents||[]).filter(d=>d.status==='pending'&&d.payload?.dueSerial&&d.targetId!==c.id);
  s.eventArchive=(old.eventArchive||[]).slice(-300);
  s.expecting=[...(old.expecting||[])];
  if(old.pregnancy?.motherId&&old.pregnancy.motherId!==old.id)s.expecting.push({...old.pregnancy,houseId:old.pregnancy.motherId});
@@ -90,7 +91,7 @@ function practiceSkill(k,n){
  const capacity=(s.health<35?.55:s.health<60?.8:1)*(s.age>=65&&['riding','combat','archery'].includes(k)?.8:1);
  const study=training?1.16:1;
  const aptitude=s.skill>=70?1.06:1;
- const rate=level<20?1:level<45?.78:level<70?.52:level<90?.32:.18;
+ const rate=level<45?1:level<70?.52:level<90?.32:.18;
  const gain=practice.fraction+Math.min(4,n)*rate*capacity*study*aptitude;
  s.skills[k]=clamp(level+Math.floor(gain));practice.fraction=gain%1;
 }
