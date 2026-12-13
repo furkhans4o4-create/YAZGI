@@ -39,7 +39,7 @@ function familyMonth(month,people){
   if([p.fatherId,p.motherId].includes(s.id)){
    s.children.push(baby);ensureChildProfile(baby);unlock('parent');
    log(safeText(baby.name)+' dünyaya geldi. İlk üç ayı toparlanmaya ayırıyorsunuz.','major');
-   s.interrupt='Doğum';
+   s.interrupt='Doğum';cue('birth');
   }else if(s.parents.some(n=>baby.parentIds.includes(n.id))){
    baby.type=g==='male'?'Erkek kardeş':'Kız kardeş';s.siblings.push(baby);
    log('Kardeşin '+safeText(baby.name)+' dünyaya geldi.','major');s.interrupt='Kardeş';

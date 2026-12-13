@@ -1,0 +1,67 @@
+:root{--ink:#30241f;--muted:#69523b;--line:#ccb58c;--panel:#efe1c0;--shadow:0 14px 32px #10142444}
+body{background:linear-gradient(#111a30cb,#091527ed),url(art/horizon.webp) center/cover fixed;color:#fff0c9;font-family:Georgia,'Times New Roman',serif}
+body:before{display:none}
+#yazgiHub{background:linear-gradient(90deg,#080f21e8,transparent 68%),url(art/horizon.webp) center 58%/cover;image-rendering:pixelated}
+#yazgiHub .h-wrap{display:flex;flex-direction:column;padding:5vh 6vw;max-width:1680px}
+#yazgiHub .h-bar{color:#efd8aa;letter-spacing:.22em;font:600 12px system-ui;border:0}
+#yazgiHub .h-intro{display:flex;flex:1;margin:0 0 6vh 4vw}
+#yazgiHub .h-kicker{font:600 clamp(11px,1vw,16px) system-ui;text-transform:uppercase;letter-spacing:.34em;color:#ffcb83}
+#yazgiHub h1{font-size:clamp(66px,9vw,152px);margin:14px 0 5vh -.04em;text-shadow:0 6px 24px #101327;color:#fff1cc;letter-spacing:.09em}
+#yazgiHub .h-quick{display:grid;gap:6px}
+#yazgiHub button{position:relative;width:clamp(245px,25vw,370px);text-align:left;padding:13px 24px;border:none;border-left:2px solid #f9c7889c;background:linear-gradient(90deg,#10192ee0,#10192e10);color:#ffedcb;font:21px Georgia;transition:.2s}
+#yazgiHub button:before{content:'◆';color:#f7bb67;font-size:12px;margin-right:16px}
+#yazgiHub button:hover:not(:disabled),#yazgiHub button:focus-visible{background:linear-gradient(90deg,#b66734ce,transparent);transform:translateX(7px);border-color:#ffca79}
+button:disabled{opacity:.5;cursor:not-allowed}
+#resumeInfo{font:14px system-ui;color:#ecd4a5;min-height:26px;margin-top:20px}
+.app{max-width:1500px;padding:14px 2vw}
+.top{min-height:42px}.top .brand{color:#ffe3ad;font:30px Georgia;letter-spacing:.22em}
+.top button,#panel button,.fileButton,#season,.agebtn,.mbtn{font:600 14px system-ui;border-radius:5px;cursor:pointer;padding:10px 14px}
+.top button:hover,#panel button:hover,.fileButton:hover,#season:hover{border-color:#efbd75;color:#ffe1a1}
+.layout{grid-template-columns:minmax(222px,1fr) minmax(0,2.6fr) minmax(215px,1fr);gap:16px}
+.main{min-width:0}.panel,.card,.log,.skillpill,.sidebtn,.qbtn,.tab{border-radius:6px}
+.panel{background:#efe1c4;border:1px solid #e8c189}
+.profile,.side,.hero{background:#102334ed;color:#f6e6c4;border-color:#9b8260;max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:thin}
+.profile,.side{padding:14px}.profile .name{font-size:27px;overflow-wrap:anywhere}
+.hero{background:linear-gradient(110deg,#1b3b48,#111d32);max-height:none}
+.hero .note,.profile .meta,.calendarline,.monthrights,.hero small{color:#ebd8b3;font-size:13px;line-height:1.45}
+.hero #age{color:#ffcf80}.profile .wealth{color:#ffc763;background:#0002}
+.timebox{display:flex;align-items:stretch;flex-direction:column;gap:6px}
+#season,.agebtn{border:1px solid #cfa673;background:#142332;color:#ffe4bb;box-shadow:none;min-width:154px}
+.agebtn{background:#f4c477;color:#30271e}
+.avatar,.appearancePreview .avatar{width:100%;height:auto;aspect-ratio:1.51;border-radius:4px;position:relative;overflow:hidden;display:block;border:1px solid #bb915f;background-image:url(art/lands.webp);background-size:201% 403%;image-rendering:pixelated;box-shadow:inset 0 -15px 25px #10162c7d}
+.avatar canvas{position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-height:100%;max-width:66%;image-rendering:pixelated}
+#focus{text-align:center;color:#e9be78;font:600 12px system-ui;letter-spacing:.13em;margin:13px 0 4px}
+.profile .stat,.profile .meta,.profile .skillpill,.side p,.side .card,.side h3,.side .note,.profile .name{color:#ebdfc7}
+.side .card,.profile .skillpill,.sidebtn,.qbtn{color:#f5e4c3;background:#ffffff08;border:1px solid #ffffff24}
+.side .card h3,.side .card small,.profile .skillpill b,.profile .skillpill span,.side .relation span{color:#e6c997!important}
+.side .card p,.card p,.note,.log{font:13px/1.55 system-ui}
+.side h3{font-size:18px}.side .card h3{font-size:15px}
+.card{background:#fcf3df}.tab{font:600 13px system-ui;padding:9px}
+.tabs{border-bottom:1px solid var(--line)}.tab.active{background:#245559;color:#fff4d3}
+details{border-top:1px solid #ccb999;padding:8px 4px;margin:6px 0}
+summary{padding:6px;cursor:pointer;font-weight:bold}details[open] summary{margin-bottom:8px}
+#timeline{margin-top:14px}.log{padding:12px;background:#fffae8;border-left:3px solid #bb935c}.log.major{background:#c6ded1;color:#173d3b;border-color:#26625d}
+dialog{color:#ffedcc;background:#132438;border:1px solid #d4a661;border-radius:10px;max-height:88vh;width:min(760px,94vw);padding:24px;box-shadow:0 28px 120px #000b}
+dialog::backdrop{background:#070e1cc9;backdrop-filter:blur(4px)}
+dialog header,dialog label:not(.fileButton){display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0}
+dialog h2{margin:0}dialog p,dialog label,dialog output{font:15px/1.5 system-ui}
+dialog input[type=range]{margin-left:auto;width:55%;accent-color:#edbc70}
+dialog button,.fileButton{display:inline-block;border:1px solid #799693;background:#203d4c;color:#fff1d5;margin:4px 6px 4px 0}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.slots section{padding:16px;background:#ffffff08;border:1px solid #e7c9904a;border-radius:6px;overflow-wrap:anywhere}
+.map{position:relative;min-width:580px;height:325px;background:linear-gradient(#08163469,#1624349e),url(art/horizon.webp) center/cover;border:1px solid #b88d58}
+#panelBody{overflow:auto}.map button{position:absolute;transform:translate(-50%,-50%);font-size:12px!important;padding:5px!important;margin:0}
+.map .here{color:#142434;background:#ffcd7f;opacity:1}
+.decisionStage,.modal,dialog[open]{animation:arrive .25s ease-out}
+@keyframes arrive{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+.still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1080px){.layout{grid-template-columns:235px minmax(0,1fr)}.side{position:static;grid-column:1/-1;max-height:none}}
+@media(max-width:740px){.layout{display:block}.profile,.side{position:static;max-height:none;margin:10px 0}.profile .avatar{max-width:240px}.top{flex-wrap:wrap;gap:10px}.top button{font-size:12px;padding:7px}.slots{grid-template-columns:1fr}.hero{flex-wrap:wrap;gap:8px}#yazgiHub .h-intro{margin:6vh 0}#yazgiHub{background-position:65% center}}
+.hero .monthrights{color:#ffe1a2;background:none;border:0;text-align:center;padding:2px}
+.side .card.relation .badge{background:#254857;color:#ffe5ac!important;padding:5px 8px}
+[hidden]{display:none!important}
+.treeNode.self,.treeNode.me,.treeNode.player{background:#227d80;color:#fff}
+.treeNode.self *,.treeNode.me *,.treeNode.player *{color:#fff}
+#tab-soy{max-width:100%;overflow:auto}
+.swipeMeta{color:#624723}

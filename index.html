@@ -358,28 +358,32 @@ body.hub-visible #yazgiHub{display:block}
 @media(max-width:790px){#yazgiHub .h-intro{grid-template-columns:1fr}#yazgiHub .h-emblem{display:none}#yazgiHub .h-wrap{padding:20px}#yazgiHub h1{letter-spacing:.07em}}
 
 </style>
+<link rel="stylesheet" href="steppe.css">
 </head>
 <body class="hub-visible">
 <div id="yazgiHub" role="dialog" aria-modal="true" aria-label="YAZGI ana menü">
 <div class="h-wrap">
- <div class="h-bar"><div class="h-logo">𐰖 YAZGI</div><div class="h-pill">İSLAMİYET ÖNCESİ TÜRK DÜNYASI · YAŞAM SİMÜLASYONU</div></div>
+ <div class="h-bar"><span>◆ &nbsp; FOX BRINK</span><span>2.0 &nbsp; / &nbsp; ALFA</span></div>
  <div class="h-intro"><div>
-  <div class="h-kicker">BOZKIRDA BİR ÖMÜR</div>
+  <div class="h-kicker" data-word="13"></div>
   <h1>YAZGI</h1>
-  <div class="h-copy">Obada doğ, büyü, kararlar ver ve soyunun geleceğini şekillendir. Aile, töre, meslek ve seferler boyunca kendi yazgını yaşa.</div>
-  <div class="h-quick"><button type="button" class="h-action" id="hubPlay">▶ YAZGI’ya Devam Et</button><button type="button" class="h-action outline" id="hubNewLife">＋ Yeni Hayat</button></div>
- </div><div class="h-emblem" aria-hidden="true">𐰃</div></div>
- <div class="h-footer">YAZGI · Yaşam simülasyonu · Kayıtlı hayatın korunur.</div>
+  <div class="h-quick">
+   <button id="hubPlay" data-word="0"></button>
+   <button id="hubNewLife" data-word="1"></button>
+   <button onclick="savePanel()" data-word="2"></button>
+   <button onclick="settings()" data-word="3"></button>
+  </div><div id="resumeInfo"></div>
+ </div></div>
 </div></div>
-
+<dialog id="panel"><header><h2 id="panelTitle"></h2><button onclick="$('panel').close()" data-word="12"></button></header><div id="panelBody"></div></dialog>
 <div class="app">
  <div class="top">
-  <div><div class="brand">YAZGI</div><div class="tag">İslamiyet öncesi Türk dünyasında bir ömür</div></div>
-  <div><button id="hubHomeButton" type="button">☰ Ana Menü</button><button onclick="openNew()">+ Yeni Yazgı</button></div>
+  <div><div class="brand">YAZGI</div></div>
+  <div><button onclick="worldMap()">Harita</button> <button onclick="savePanel()" data-word="2"></button> <button onclick="settings()" data-word="3"></button> <button id="hubHomeButton" type="button">Ana menü</button><button onclick="openNew()">+ Yeni Yazgı</button></div>
  </div>
  <div class="layout">
   <aside class="panel profile" id="profile">
-   <div class="avatar" id="avatar">👶</div><div class="name" id="name">-</div><div class="meta" id="meta">-</div><div class="wealth" id="wealth">🐎 0 servet</div>
+   <div class="avatar" id="avatar">👶</div><div id="focus"></div><div class="name" id="name">-</div><div class="meta" id="meta">-</div><div class="wealth" id="wealth">🐎 0 servet</div>
    <div class="stats">
     <div class="stat"><span>❤️ Sağlık</span><div class="bar"><div id="healthB" class="fill"></div></div><b id="healthV"></b></div>
     <div class="stat"><span>😊 Dirlik</span><div class="bar"><div id="happinessB" class="fill"></div></div><b id="happinessV"></b></div>
@@ -433,8 +437,8 @@ body.hub-visible #yazgiHub{display:block}
 <div class="modalwrap show" id="newModal"><div class="modal">
  <h2>Yeni Yazgı</h2>
  <div class="row"><label>Cinsiyet</label><select id="gender"><option value="male">Erkek</option><option value="female">Kadın</option></select></div>
- <div class="row"><label>Ad</label><input id="customName" placeholder="Boş bırakırsan rastgele"></div>
- <div class="mbuttons"><button class="mbtn primary" onclick="createLife()">Doğ</button></div>
+ <div class="row"><label>Ad</label><input id="customName" maxlength="32" placeholder="Boş bırakırsan rastgele"></div>
+ <div class="mbuttons"><button class="mbtn ghost" onclick="$('newModal').classList.remove('show');document.body.classList.add('hub-visible')">Geri</button><button class="mbtn primary" onclick="createLife()">Doğ</button></div>
 </div></div>
 
 <div class="modalwrap" id="heirModal"><div class="modal">
@@ -844,7 +848,7 @@ function init(){
 }
 function openNew(){$("newModal").classList.add("show")}
 function createLife(){
- clearTransient();s=newCharacter();seedFamily();s=migrateState(s);activateLifeTab();
+ clearTransient();s=newCharacter();cue("birth");seedFamily();s=migrateState(s);activateLifeTab();
  log(`<b>${s.year}</b> yılında ${s.place} çevresinde, ${s.tribe} boyuna bağlı bir obada dünyaya geldin.`,"major");
  log(`Ailen sana <b>${safeText(s.name)}</b> adını verdi.`);
  $("newModal").classList.remove("show");$("heirModal").classList.remove("show");render();save();
@@ -893,7 +897,7 @@ function render(){
  if(!s)return;
  $("name").textContent=s.name;
  const ceYear=s.year+s.age, month=currentMonth();
- $("meta").innerHTML=`${s.tribe} • ${s.place}<br>${s.realm}<br><b>${animalYearName(ceYear)} Yılı</b> • ${MONTH_LABELS[month-1]}<br>${seasonForMonth(month)} • ${ceYear}<br>${s.legacy.generation}. nesil`;
+ $("meta").innerHTML=`${safeText(s.tribe)} • ${safeText(s.place)}<br>${s.realm}<br><b>${animalYearName(ceYear)} Yılı</b> • ${MONTH_LABELS[month-1]}<br>${seasonForMonth(month)} • ${ceYear}<br>${s.legacy.generation}. nesil`;
  $("calendarLine").innerHTML=`<b>${animalYearName(ceYear)} Yılı</b> • ${MONTH_LABELS[month-1]} • ${seasonForMonth(month)}`;
  $("monthRights").textContent=`${s.monthsRemaining??12}/12 eylem hakkı`;
  $("ageBtn").textContent="1 Yıl Geçir";
@@ -914,7 +918,7 @@ function render(){
  setTabLock("tabBtnSefer","sefer","Sefer");
  setTabLock("tabBtnVarlik","varlik","Varlıklar");
  setTabLock("tabBtnTore","tore","Töre");
- renderEventBoard();renderStoryArcs();renderTimeline();renderTraining();renderActivities();renderRole();renderMilitary();renderFamily();renderAssets();renderTore();renderLegacy();renderSide();renderSystems();
+ renderEventBoard();renderStoryArcs();renderTimeline();renderTraining();renderActivities();renderRole();renderMilitary();renderFamily();renderAssets();renderTore();renderLegacy();renderSide();renderSystems();if(document.body)refreshScene();
 }
 function statusText(){
  if(!s.alive)return "Hayatı sona erdi";
@@ -971,8 +975,7 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){e.preventDefault();animateSwipeOut(1)}
 });
 function renderTimeline(){
- const active=Object.keys(s.flags||{}).filter(k=>!["feud_settled"].includes(k)).slice(0,5);
- const trail=active.length?`<div class="log major"><b>Yaşam izleri:</b> ${active.map(k=>k.replaceAll("_"," ")).join(" • ")}</div>`:"";
+ const trail="";
  $("timeline").innerHTML=trail+s.timeline.map(x=>`<div class="log ${x.type}"><b>${x.age} yaş${x.month?" • "+x.month+". ay":""}:</b> ${x.text}</div>`).join("")
 }
 function showTab(n,el){
@@ -1084,13 +1087,13 @@ function renderTore(){
 function renderLegacy(){
  const rel=s.relatives||[],grands=rel.filter(x=>["Dede","Nine"].includes(x.type)),sideKin=rel.filter(x=>!["Dede","Nine"].includes(x.type));
  const living=allNPCs().filter(x=>x.alive).length,past=s.legacy.past||[];
- const father=s.parents.find(x=>x.gender==="male")||s.parents[0],mother=s.parents.find(x=>x.gender==="female")||s.parents[1];
+ const father=s.parents.find(x=>x.gender==="male"),mother=s.parents.find(x=>x.gender==="female");
  const parentGrandparents=p=>{
    if(!p)return [];
    const byIds=p.parentIds?.length?grands.filter(g=>p.parentIds.includes(g.id)):[];
    if(byIds.length)return byIds.slice(0,2);
-   if(p===father)return grands.slice(0,2);
-   if(p===mother)return grands.slice(2,4);
+   if(p===father&&s.legacy.generation===1)return grands.slice(0,2);
+   if(p===mother&&s.legacy.generation===1)return grands.slice(2,4);
    return [];
  };
  const icon=p=>p?.alive===false?"†":p?.gender==="female"?"♀":p?.gender==="male"?"♂":"•";
@@ -1189,7 +1192,7 @@ function renderSide(){
  if(s.age<6)acts+=`<div class="card"><p class="note">Bu yaşta sosyal çevreni çoğunlukla ailen şekillendiriyor.</p></div>`;
  $("sideActions").innerHTML=acts;
 }
-function unlock(id){if(!s.achievements.includes(id)){s.achievements.push(id);let a=D.achievements.find(x=>x.id===id);if(a)log(`🏆 Ün kazandın: ${a.name}`,"good")}}
+function unlock(id){if(!s.achievements.includes(id)){s.achievements.push(id);window.desktop?.unlock(id);let a=D.achievements.find(x=>x.id===id);if(a)log(`🏆 Ün kazandın: ${a.name}`,"good")}}
 </script>
 <script src="infant-events-0.js"></script>
 <script src="infant-events-1.js"></script>
@@ -1240,13 +1243,16 @@ function unlock(id){if(!s.achievements.includes(id)){s.achievements.push(id);let
 <script src="life.js"></script>
 <script src="saves.js"></script>
 <script src="world.js"></script>
+<script src="sound.js"></script>
+<script src="portrait.js"></script>
+<script src="interface.js"></script>
 <script src="systems.js"></script>
 <script>
 /* Main menu controls are deliberately isolated from all simulator variables. */
 (function(){
  /* Regression tests run simulator scripts in a DOM-less VM. Do not start menu controls there. */
  if(!document.body || !document.body.classList)return;
- var hub=document.getElementById("yazgiHub");
+ bootShell();var hub=document.getElementById("yazgiHub");
  var open=function(){document.body.classList.add("hub-visible");hub.setAttribute("aria-hidden","false");};
  var close=function(){document.body.classList.remove("hub-visible");hub.setAttribute("aria-hidden","true");};
  document.getElementById("hubPlay").addEventListener("click",function(){close();if(typeof s==="undefined"||!s){if(typeof window.openNew==="function")window.openNew();}});
