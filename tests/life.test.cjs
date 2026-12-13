@@ -39,3 +39,12 @@ test('important births interrupt seasonal automation',()=>{
  const {run}=game();run(adult+`s.partner=normalizeNPC({gender:'female',name:'Al',age:28});s.married=true;s.pregnancy={remaining:2};advanceSeason()`);
  assert.equal(run('s.monthsRemaining'),10);assert.equal(run('s.children.length'),1);
 });
+test('damaged autosave falls back without overwriting the bad bytes',()=>{
+ const {run,storage}=game();run("s.name='Önce';save();s.name='Sonra';save()");
+ storage.set('yazgi_full_v1','{');run('load()');assert.equal(run('s.name'),'Önce');assert.equal(storage.get('yazgi_full_v1'),'{');
+});
+test('manual saves are independent, imports verify checksums, legacy survives',()=>{
+ const {run}=game();run("writeSlot(SLOTS[1],packed(s));s.name='Yeni';save()");
+ assert.ok(run("readSlot(SLOTS[1]).state.name!==s.name"));assert.throws(()=>run("safeImport(packed(s).replace('Yeni','X'))"));
+ assert.ok(run("restore(safeImport(JSON.stringify(s)))"));
+});
